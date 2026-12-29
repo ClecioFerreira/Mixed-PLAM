@@ -262,9 +262,11 @@ rsmsn.lmm <- function(time1,mu,z1,sigma2,D1,beta,lambda,depStruct="UNC",phi=NULL
   T0=abs(rnorm(1))
   T1=t(rmvnorm(1,rep(0,q1),diag(q1)))
   bi=c.*Delta+ui^(-0.5)*matrix.sqrt(D1)%*%(delta*T0+matrix.sqrt(diag(q1)-delta%*%t(delta))%*%T1 )
-  Yi=mu+Zi%*%bi+t(rmvnorm(1,rep(0,ncol(Sig)),Sig))
-  #if (all(Zi[,1]==1)) Zi = Zi[,-1]
-  return(data.frame(time=time1,y=Yi))
+  ni=nrow(Sig)
+  T1=t(rmvnorm(1,rep(0,ni),diag(ni)))  
+  error=ui^(-0.5)*matrix.sqrt(Sig)%*%T1
+  Yi=mu+Zi%*%bi+error
+  return(data.frame(time=time1,y=Yi,bi=bi))
 }
 
 lmmControl <- function(tol=1e-6,max.iter=300,calc.se=FALSE,
