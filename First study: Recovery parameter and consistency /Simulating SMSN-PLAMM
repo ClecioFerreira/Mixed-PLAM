@@ -27,21 +27,25 @@ for (i in 1:n){
      t1i=matrix(runif(ni,0.6,1.6),ni,1)
      Xi = cbind(runif(ni,0,10),runif(ni,0,2))
      X=rbind(X,Xi)
+     t1=rbind(t1,matrix(t1i))
      Subject=rbind(Subject,matrix(rep(i,ni)))
      timet=rbind(timet,matrix(1:ni))
      }
 
 ## setting seed for reproducibility
 set.seed(NULL)
-require(skewlmm)
 Y=c()  
 for (i in 1:n){
-    ni=nin[i]
-    Xi = X[ind[(ni*(i-1)+1):(ni*i)],]
-    Zi = matrix(1,nrow=ni)            
-    mui=Xi%*%Beta  
-    auxi=rsmsn.lmm(1:ni, Xi, Zi, sigma2e, D1, betas, lambda, depStruct = "ARp", phi = phiAR, distr = "sn", nu = NULL)
-    Y=rbind(Y,matrix(auxi$y))    
+     ni=nin[i]
+     Xi = X[ind[(ni*(i-1)+1):(ni*i)],]
+     Zi = matrix(1,nrow=ni)
+     # Doppler
+     t1i=t1[ind[(ni*(i-1)+1):(ni*i)]]
+     ft1i=cos(4*pi*t1i)*exp(-t1i^2/2)
+     #             
+     mui=Xi%*%Beta+ft1i  
+     auxi=rsmsn.lmm(1:ni,mui,Zi,sigma2e,D1,betas,lambda,depStruct="ARp",phi=phiAR,distr="sn",nu=NULL)
+     Y=rbind(Y,matrix(auxi$y))   
 }
 dat1=data.frame(y=Y,x=X,Subject=Subject,time=timet)
 thetaj=smsn.lmm(dat1, formFixed = y ~ -1 + x.1 + x.2, formRandom = ~ 1, distr = 'sn', groupVar = "Subject", timeVar="time", depStruct = "ARp", pAR=length(phiAR), control = lmmControl(algorithm = "EM", quiet = TRUE,parallelphi=FALSE,parallelnu=FALSE))
